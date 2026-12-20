@@ -156,6 +156,59 @@
     .dice-die-tile.rolling { filter: brightness(1.25); }
     .hpfp-btn { width: 18px; height: 18px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.08); color: #e5e7eb; transition: .12s; }
     .hpfp-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+    /* Mobile UI polish: prevent top bar squishing and bottom overlaps */
+    @media (max-width: 768px) {
+      header.fixed { top: 6px !important; left: 6px !important; right: 6px !important; gap: 4px !important; }
+      header.fixed > div.glass { padding: 4px 6px !important; gap: 4px !important; }
+      #topBrandBadge { display: none !important; }
+      .role-btn[data-role="admin"] { display: none !important; }
+      .role-btn { padding: 3px 6px !important; font-size: 10px !important; }
+      #saveStatusPill { padding: 3px 6px !important; font-size: 10px !important; }
+
+      /* Move Tool Dock to clean horizontal bottom strip on mobile */
+      #toolDock {
+        top: auto !important;
+        bottom: 6px !important;
+        left: 6px !important;
+        right: 6px !important;
+        transform: none !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        overflow-x: auto !important;
+        padding: 4px 6px !important;
+        gap: 4px !important;
+        max-width: calc(100vw - 12px) !important;
+      }
+      #toolDock .tool-btn { width: 34px !important; height: 34px !important; flex-shrink: 0 !important; }
+      #toolDock .dock-sep { width: 1px !important; height: 22px !important; margin: 0 2px !important; flex-shrink: 0 !important; }
+
+      /* Raised Hand + GM Camera sit neatly above bottom Tool Dock on the left */
+      #raisedHandDock {
+        bottom: 54px !important;
+        left: 6px !important;
+        right: auto !important;
+        max-width: calc(100vw - 148px) !important;
+        gap: 4px !important;
+      }
+      #btnRaiseHand, #btnGmCamera { padding: 5px 8px !important; font-size: 11px !important; }
+
+      /* Camera controls sit cleanly on the bottom-right above Tool Dock (no overlap!) */
+      #bottomCameraBar {
+        bottom: 54px !important;
+        left: auto !important;
+        right: 6px !important;
+        padding: 3px 5px !important;
+        gap: 2px !important;
+      }
+      #bottomCameraBar #btnFitView, #bottomCameraBar #btnSoundToggle, #bottomCameraBar #coordLabel { display: none !important; }
+
+      #subToolbar { top: 48px !important; max-width: calc(100vw - 12px) !important; padding: 4px 6px !important; }
+      #propSubDrawer { top: 92px !important; max-width: calc(100vw - 12px) !important; }
+      #rightDrawer { top: 48px !important; bottom: 54px !important; right: 6px !important; width: calc(100vw - 12px) !important; max-width: 380px !important; }
+      #diceBanner { bottom: 102px !important; }
+      #diceAnimOverlay { bottom: 136px !important; }
+    }
   </style>
   <!-- User Custom Theme CSS Slot -->
   <style id="vttCustomThemeStyle"></style>
@@ -171,7 +224,7 @@
   <!-- Top System-Only Bar (No game clutter like Initiative/Sheets!) -->
   <header class="fixed top-3 left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
     <div class="glass px-2.5 py-1.5 flex items-center gap-2 pointer-events-auto max-w-full overflow-x-auto scroll-thin">
-      <div class="flex items-center gap-2 pr-2 border-r border-white/10 shrink-0">
+      <div id="topBrandBadge" class="flex items-center gap-2 pr-2 border-r border-white/10 shrink-0">
         <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-gray-950 font-bold text-xs shadow">VF</div>
         <div class="hidden sm:block leading-tight">
           <div id="activeSceneNameTop" class="text-xs font-bold text-white max-w-[140px] truncate">Склеп Теней</div>
@@ -249,7 +302,7 @@
   <input id="importConfigFile" type="file" accept=".json,application/json" class="hidden" />
 
   <!-- Bottom-Left Camera & Controls -->
-  <div class="fixed bottom-3 left-3 z-20 glass px-2.5 py-1.5 flex items-center gap-1.5 text-xs">
+  <div id="bottomCameraBar" class="fixed bottom-3 left-3 z-20 glass px-2.5 py-1.5 flex items-center gap-1.5 text-xs">
     <button id="btnZoomOut" class="p-1 hover:bg-white/10 rounded text-gray-300" title="Отдалить"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
     <span id="zoomLabel" class="font-mono text-[11px] text-amber-300 w-10 text-center">100%</span>
     <button id="btnZoomIn" class="p-1 hover:bg-white/10 rounded text-gray-300" title="Приблизить"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
@@ -288,6 +341,21 @@
         <button id="btnExitSaveAndClose" class="w-full py-2 rounded-lg bg-emerald-500 text-gray-950 font-semibold hover:bg-emerald-400">💾 Сохранить файл (.vtt.json) и завершить</button>
         <button id="btnExitWithoutFile" class="w-full py-2 rounded-lg bg-white/10 text-gray-200 hover:bg-white/20">Выйти без файла (останется в автосейве телефона)</button>
         <button id="btnExitCancel" class="w-full py-1.5 rounded-lg text-gray-400 hover:text-white">Отмена</button>
+      </div>
+    </div>
+  </div>
+  <!-- P2P Join Profile Picker Modal -->
+  <div id="p2pProfileModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="glass w-full max-w-sm p-4 space-y-3 text-xs pop-in">
+      <div class="text-sm font-semibold text-sky-300">Кто заходит в P2P-комнату?</div>
+      <p class="text-[11px] text-gray-400">Выберите свой профиль из списка Мастера или введите имя:</p>
+      <div id="p2pProfileList" class="space-y-1.5 max-h-44 overflow-y-auto scroll-thin"></div>
+      <div class="pt-2 border-t border-white/10 space-y-2">
+        <div class="flex gap-1.5">
+          <input id="p2pNewNameInput" type="text" placeholder="Новое имя игрока..." class="flex-1 px-2.5 py-1.5 text-xs" />
+          <input id="p2pNewColorInput" type="color" value="#38bdf8" class="w-9 h-8 p-0.5 cursor-pointer" title="Цвет игрока" />
+        </div>
+        <button id="btnP2pEnterCustom" type="button" class="w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-gray-950 font-semibold text-xs">Войти под этим именем</button>
       </div>
     </div>
   </div>
@@ -635,26 +703,38 @@
 
   <!-- Selective Export / Import Settings & Data Modal -->
   <div id="exportImportModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3">
-    <div class="glass w-full max-w-md overflow-hidden pop-in">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
-        <span class="text-sm font-semibold text-white">Выборочный экспорт и импорт</span>
+    <div class="glass w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden pop-in">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
+        <span class="text-sm font-semibold text-white">Сохранение, экспорт и импорт</span>
         <button id="btnCloseExportImport" class="p-1 text-gray-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-4 space-y-3 text-xs">
-        <p class="text-[11px] text-gray-400 leading-relaxed">Новая игра всегда стартует чистой. Отметьте категории, которые хотите сохранить в файл или перенести в текущую игру:</p>
-        <div class="grid grid-cols-2 gap-2">
-          <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="theme" checked /><span>Тема и интерфейс</span></label>
-          <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="mods" checked /><span>Моды и скрипты</span></label>
-          <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="scenes" checked /><span>Сцены и карты</span></label>
-          <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="tokens" checked /><span>Токены и листы</span></label>
-          <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="props" checked /><span>Пропы и картинки</span></label>
-          <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="lore" checked /><span>Лор и тексты</span></label>
-          <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="sites" checked /><span>Сайты</span></label>
-          <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="music" checked /><span>Музыка (URL)</span></label>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto scroll-thin">
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 space-y-2">
+          <div class="font-semibold text-emerald-300">Вся игра целиком (P2P / телефон / полный бэкап)</div>
+          <p class="text-[11px] text-gray-300 leading-relaxed">Сохраняет и восстанавливает вообще всё: все сцены, карты, токены, пропы, карточки, пины, стены, туман, чат, броски, профили, лор, сайты, музыку, темы и моды.</p>
+          <div class="flex gap-2">
+            <button id="btnEiSaveFullGame" type="button" class="flex-1 py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-semibold">💾 Сохранить игру</button>
+            <button id="btnEiLoadFullGame" type="button" class="flex-1 py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 text-white font-semibold border border-white/15">📂 Загрузить игру</button>
+          </div>
+          <input id="eiFullGameFile" type="file" accept=".json,.vtt.json,application/json" class="hidden" />
         </div>
-        <div class="flex gap-2 pt-2 border-t border-white/10">
-          <button id="btnDoExportSelected" class="flex-1 py-2 px-3 rounded-lg bg-amber-500 text-gray-950 font-semibold hover:bg-amber-400">Экспортировать (.json)</button>
-          <button id="btnDoImportSelected" class="flex-1 py-2 px-3 rounded-lg bg-white/10 text-white font-semibold hover:bg-white/15 border border-white/15">Импортировать (.json)</button>
+
+        <div class="pt-1 border-t border-white/10 space-y-2">
+          <div class="font-semibold text-gray-200">Выборочный перенос категорий</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="theme" checked /><span>Тема и интерфейс</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="mods" checked /><span>Моды и скрипты</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="scenes" checked /><span>Сцены и карты</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="tokens" checked /><span>Токены и листы</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="props" checked /><span>Пропы и картинки</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="lore" checked /><span>Лор и тексты</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="sites" checked /><span>Сайты</span></label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-white/5 cursor-pointer"><input type="checkbox" class="ei-cat accent-amber-500" value="music" checked /><span>Музыка (URL)</span></label>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button id="btnDoExportSelected" class="flex-1 py-2 px-3 rounded-lg bg-amber-500 text-gray-950 font-semibold hover:bg-amber-400">Экспорт выбранного</button>
+            <button id="btnDoImportSelected" class="flex-1 py-2 px-3 rounded-lg bg-white/10 text-white font-semibold hover:bg-white/15 border border-white/15">Импорт выбранного</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1581,7 +1661,7 @@ if (!document.getElementById('vttFpsBadge')) {
     function getActivePlayerColor() {
       return getActivePlayerProfile()?.color || '#f59e0b';
     }
-    function spawnPing(wx, wy, color) { const c = color || getActivePlayerColor(); state.pings.push({ x: wx, y: wy, color: c, createdAt: performance.now() }); playTone(520, 1); }
+    function spawnPing(wx, wy, color, fromRemote = false) { const c = color || getActivePlayerColor(); state.pings.push({ x: wx, y: wy, color: c, createdAt: performance.now() }); playTone(520, 1); if (!fromRemote) window.dispatchEvent(new CustomEvent('vtt:ping', { detail: { x: wx, y: wy, color: c } })); }
 
     // =========================================================================
     // MODULE 5: CANVAS 2D RENDERER
@@ -2995,16 +3075,7 @@ if (!document.getElementById('vttFpsBadge')) {
               ${sc.dungeon ? `<label class="flex items-center gap-1"><input id="scnDungOn" type="checkbox" ${sc.showDungeonTiles ? 'checked' : ''} class="accent-amber-500" /> Тайлы</label>` : ''}
               <button id="btnExportScnJson" class="text-emerald-400 hover:underline">JSON</button>
             </div>
-            ${shouldShowMobileSaveControls() ? `
-            <div class="pt-1.5 border-t border-white/10 space-y-1.5">
-              <div class="flex gap-1.5">
-                <button id="btnSaveFullGame" class="pill-btn flex-1 justify-center text-[10px] ${mobileSaveDirty ? 'border-amber-400/70 text-amber-200' : ''}" title="Сохранить всю игру файлом на телефон / в облако">💾 Сохранить${mobileSaveDirty ? ' •' : ''}</button>
-                <button id="btnLoadFullGame" class="pill-btn flex-1 justify-center text-[10px]" title="Загрузить игру из файла (.vtt.json)">📂 Загрузить</button>
-                <button id="btnMobileFinishGame" class="pill-btn px-2 text-[10px] text-rose-300" title="Завершить партию с напоминанием о сохранении">🚪</button>
-                <input id="loadFullGameInput" type="file" accept=".json,.vtt.json,application/json" class="hidden" />
-              </div>
-              <div class="text-[9px] text-gray-400 text-center">Автосейв в браузере телефона включён · для надёжности сохраняйте в .vtt.json</div>
-            </div>` : ''}
+
           </div>`;
         bindFolderEvents(box);
         box.querySelectorAll('.scn-row').forEach(r => r.addEventListener('click', e => {
@@ -3046,28 +3117,7 @@ if (!document.getElementById('vttFpsBadge')) {
         box.querySelector('#scnLosOn').addEventListener('change', e => { sc.fog.dynamicLoS = e.target.checked; });
         box.querySelector('#scnDungOn')?.addEventListener('change', e => { sc.showDungeonTiles = e.target.checked; });
         box.querySelector('#btnExportScnJson').addEventListener('click', () => { const blob = new Blob([window.VTT.exportScene()], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${sc.name}.json`; a.click(); URL.revokeObjectURL(a.href); });
-        box.querySelector('#btnSaveFullGame')?.addEventListener('click', () => downloadFullGameFile());
-        box.querySelector('#btnMobileFinishGame')?.addEventListener('click', () => {
-          const m = document.getElementById('mobileExitModal');
-          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-        });
-        box.querySelector('#btnLoadFullGame')?.addEventListener('click', () => box.querySelector('#loadFullGameInput')?.click());
-        box.querySelector('#loadFullGameInput')?.addEventListener('change', e => {
-          const f = e.target.files[0]; if (!f) return;
-          const r = new FileReader();
-          r.onload = () => {
-            try {
-              const data = JSON.parse(r.result);
-              if (!data || !Array.isArray(data.scenes)) throw new Error('bad');
-              loadState(data);
-              if (Array.isArray(data.chat)) state.chat = data.chat;
-              if (Array.isArray(data.rolls)) state.rolls = data.rolls;
-              renderDirectory(); fitViewToScene();
-              showToast('Игра загружена из файла!', 'success');
-            } catch (_) { showToast('Не удалось прочитать файл игры (.vtt.json)', 'error'); }
-          };
-          r.readAsText(f);
-        });
+
       } else if (tab === 'tokens') {
         const list = sc.tokens.filter(t => !t.boardCopy && !(t.hidden && state.role === 'player'));
         box.innerHTML = renderFolderTree('tokens', list, t => {
@@ -4033,10 +4083,10 @@ if (!document.getElementById('vttFpsBadge')) {
     function isMobileDevice() {
       return window.matchMedia?.('(pointer: coarse)').matches || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     }
-    const p2pState = { mode: '', peer: null, roomId: '', conns: [], hostConn: null, applying: false, lastBroadcastSnap: '' };
+    const p2pState = { mode: '', peer: null, roomId: '', conns: [], hostConn: null, applying: false, lastBroadcastSnap: '', localCooldownUntil: 0, profileChosen: false, lastDragEmit: 0 };
     function shouldShowMobileSaveControls() {
       if (state.role === 'player') return false;
-      return Boolean(window.__VTT_RAM_ONLY) || isMobileDevice() || p2pState.mode === 'host';
+      return !window.__VTT_SERVER_CONNECTED || Boolean(window.__VTT_RAM_ONLY) || isMobileDevice() || p2pState.mode === 'host';
     }
     function updateSaveStatusPill() {
       const pill = document.getElementById('saveStatusPill');
@@ -4052,8 +4102,39 @@ if (!document.getElementById('vttFpsBadge')) {
         pill.className = 'pill-btn text-[11px] font-medium border-emerald-500/40 text-emerald-300';
       }
     }
+    function buildFullGamePayload() {
+      return {
+        vttFullGame: 2,
+        savedAt: new Date().toISOString(),
+        ...exportState(),
+        chat: state.chat || [],
+        rolls: state.rolls || [],
+        loreDocs: state.loreDocs || [],
+        sites: state.sites || [],
+        propLibrary: state.propLibrary || [],
+        theme: state.theme,
+        mods: state.mods || [],
+        musicTracks: (state.musicState?.savedTracks || []).filter(x => !x.localSession)
+      };
+    }
+    function applyFullGamePayload(parsed) {
+      if (!parsed || !Array.isArray(parsed.scenes)) throw new Error('Некорректный файл игры (.vtt.json)');
+      loadState(parsed);
+      if (Array.isArray(parsed.chat)) state.chat = parsed.chat;
+      if (Array.isArray(parsed.rolls)) state.rolls = parsed.rolls;
+      if (Array.isArray(parsed.loreDocs)) { state.loreDocs = parsed.loreDocs; lsSet('vtt_lore_docs', state.loreDocs); }
+      if (Array.isArray(parsed.sites)) { state.sites = parsed.sites; lsSet('vtt_sites', state.sites); }
+      if (Array.isArray(parsed.propLibrary)) { state.propLibrary = parsed.propLibrary; lsSet('vtt_prop_library', state.propLibrary); }
+      if (parsed.theme) { state.theme = parsed.theme; lsSet('vtt_theme', state.theme); applyTheme(); }
+      if (Array.isArray(parsed.mods)) { state.mods = parsed.mods; lsSet('vtt_mods', state.mods); renderModsList(); }
+      if (Array.isArray(parsed.musicTracks) && state.musicState) { state.musicState.savedTracks = parsed.musicTracks; lsSet('vtt_music_tracks', parsed.musicTracks); }
+      mobileSaveDirty = false;
+      try { lastMobileSavedSnap = JSON.stringify(exportState()); } catch (_) {}
+      updateSaveStatusPill();
+      renderDirectory(); renderPropSubDrawer(); fitViewToScene();
+    }
     function downloadFullGameFile() {
-      const payload = { ...exportState(), chat: state.chat, rolls: state.rolls, savedAt: new Date().toISOString() };
+      const payload = buildFullGamePayload();
       const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = `vtt-game-${new Date().toISOString().slice(0, 10)}.vtt.json`;
@@ -4062,7 +4143,7 @@ if (!document.getElementById('vttFpsBadge')) {
       try { lastMobileSavedSnap = JSON.stringify(exportState()); } catch (_) {}
       updateSaveStatusPill();
       renderDirectory();
-      showToast('Файл игры (.vtt.json) сохранён', 'success');
+      showToast('Вся игра сохранена (.vtt.json)', 'success');
     }
     function idbOpenVtt() {
       return new Promise((resolve, reject) => {
@@ -5147,15 +5228,93 @@ if (!document.getElementById('vttFpsBadge')) {
         }
       }
 
+      function isLocalInteracting() {
+        return Boolean(interaction.draggingEntity || interaction.draggingGroup || interaction.resizingEntity || interaction.draggingMap || interaction.drawingStroke);
+      }
+
+      function openP2pProfilePicker() {
+        const modal = document.getElementById('p2pProfileModal');
+        const list = document.getElementById('p2pProfileList');
+        if (!modal || !list) return;
+        const players = (state.room?.players || []).filter(p => p.role === 'player' || !new URLSearchParams(location.search).get('role'));
+        list.innerHTML = players.length
+          ? players.map(p => `<button type="button" data-pick-prof="${escapeHtml(p.id)}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/40 hover:bg-white/10 border border-white/10 text-left"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full shrink-0" style="background:${p.color || '#38bdf8'}"></span><span class="font-medium text-white">${escapeHtml(p.name)}</span></span><span class="text-[10px] text-gray-400">${p.role === 'gm' ? 'Мастер' : 'Игрок'}</span></button>`).join('')
+          : '<div class="text-[11px] text-gray-500 text-center py-2">Мастер ещё не создал профили — введите своё имя ниже.</div>';
+        list.querySelectorAll('[data-pick-prof]').forEach(btn => btn.addEventListener('click', () => {
+          const prof = (state.room?.players || []).find(p => p.id === btn.dataset.pickProf);
+          if (!prof) return;
+          state.clientId = prof.id;
+          if (prof.role) setRole(prof.role);
+          p2pState.profileChosen = true;
+          modal.classList.add('hidden'); modal.classList.remove('flex');
+          showToast(`Вы вошли как ${prof.name}`, 'success');
+        }));
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+      }
+
+      document.getElementById('btnP2pEnterCustom')?.addEventListener('click', () => {
+        const name = (document.getElementById('p2pNewNameInput')?.value || '').trim() || 'Игрок';
+        const color = document.getElementById('p2pNewColorInput')?.value || '#38bdf8';
+        const prof = { id: uid('pl'), name, role: 'player', color, online: true };
+        state.room = state.room || { code: 'p2p', locked: false, players: [] };
+        state.room.players = state.room.players || [];
+        state.room.players.push(prof);
+        state.clientId = prof.id;
+        setRole('player');
+        p2pState.profileChosen = true;
+        const modal = document.getElementById('p2pProfileModal');
+        modal?.classList.add('hidden'); modal?.classList.remove('flex');
+        p2pSendAll({ type: 'p2p_profile_join', profile: prof });
+        showToast(`Вы вошли как ${name}`, 'success');
+      });
+
       function handleP2pMessage(msg, fromConn) {
         if (!msg || typeof msg !== 'object') return;
+        if (msg.senderId && msg.senderId === state.clientId) return;
+
+        if (msg.type === 'p2p_token_move') {
+          const sc = state.scenes.find(s => s.id === msg.sceneId) || S();
+          const tok = sc?.tokens?.find(t => t.id === msg.id);
+          if (tok && !(interaction.draggingEntity?.type === 'token' && state.selected?.id === tok.id)) {
+            tok.x = msg.x; tok.y = msg.y;
+            try { p2pState.lastBroadcastSnap = JSON.stringify(exportState()); } catch (_) {}
+          }
+          if (p2pState.mode === 'host') p2pSendAll(msg, fromConn);
+          return;
+        }
+        if (msg.type === 'p2p_ping') {
+          spawnPing(msg.x, msg.y, msg.color, true);
+          if (p2pState.mode === 'host') p2pSendAll(msg, fromConn);
+          return;
+        }
+        if (msg.type === 'p2p_cursor' && msg.cursor) {
+          window.VTT?.applyRemoteCursor?.(msg.cursor);
+          if (p2pState.mode === 'host') p2pSendAll(msg, fromConn);
+          return;
+        }
+        if (msg.type === 'p2p_profile_join' && msg.profile) {
+          state.room = state.room || { code: 'p2p', locked: false, players: [] };
+          state.room.players = state.room.players || [];
+          if (!state.room.players.some(p => p.id === msg.profile.id)) {
+            state.room.players.push(msg.profile);
+            renderDirectory();
+          }
+          if (p2pState.mode === 'host') {
+            p2pSendAll({ type: 'p2p_state', state: exportState(), senderId: state.clientId });
+          }
+          return;
+        }
         if (msg.type === 'p2p_state' && msg.state) {
+          if (isLocalInteracting() || Date.now() < p2pState.localCooldownUntil) return;
           p2pState.applying = true;
           try {
-            const snap = JSON.stringify(msg.state);
-            p2pState.lastBroadcastSnap = snap;
             loadState(msg.state);
-          } finally { setTimeout(() => { p2pState.applying = false; }, 120); }
+            p2pState.lastBroadcastSnap = JSON.stringify(exportState());
+            if (p2pState.mode === 'client' && !p2pState.profileChosen) {
+              p2pState.profileChosen = true;
+              setTimeout(openP2pProfilePicker, 120);
+            }
+          } finally { setTimeout(() => { p2pState.applying = false; }, 160); }
           if (p2pState.mode === 'host') p2pSendAll(msg, fromConn);
         } else if (msg.type === 'p2p_hands' && Array.isArray(msg.hands)) {
           window.VTT?.applyRaisedHands?.(msg.hands);
@@ -5173,7 +5332,7 @@ if (!document.getElementById('vttFpsBadge')) {
         try { p2pState.conns.forEach(c => c.close()); } catch (_) {}
         try { p2pState.hostConn?.close(); } catch (_) {}
         try { p2pState.peer?.destroy(); } catch (_) {}
-        p2pState.mode = ''; p2pState.peer = null; p2pState.roomId = ''; p2pState.conns = []; p2pState.hostConn = null;
+        p2pState.mode = ''; p2pState.peer = null; p2pState.roomId = ''; p2pState.conns = []; p2pState.hostConn = null; p2pState.profileChosen = false;
         updateP2pUI();
         renderDirectory();
       }
@@ -5238,8 +5397,15 @@ if (!document.getElementById('vttFpsBadge')) {
         }
       }
 
+      window.VTT.on('token:moved', tok => {
+        if (!p2pState.mode || !tok) return;
+        p2pState.localCooldownUntil = Date.now() + 950;
+        p2pSendAll({ type: 'p2p_token_move', sceneId: S().id, id: tok.id, x: tok.x, y: tok.y, senderId: state.clientId });
+        try { p2pState.lastBroadcastSnap = JSON.stringify(exportState()); } catch (_) {}
+      });
+
       setInterval(() => {
-        if (!p2pState.mode || p2pState.applying) return;
+        if (!p2pState.mode || p2pState.applying || isLocalInteracting()) return;
         const hasPeers = p2pState.mode === 'host' ? p2pState.conns.some(c => c.open) : Boolean(p2pState.hostConn?.open);
         if (!hasPeers) return;
         try {
@@ -5247,13 +5413,17 @@ if (!document.getElementById('vttFpsBadge')) {
           const snap = JSON.stringify(st);
           if (snap !== p2pState.lastBroadcastSnap) {
             p2pState.lastBroadcastSnap = snap;
-            p2pSendAll({ type: 'p2p_state', state: st });
+            p2pState.localCooldownUntil = Date.now() + 700;
+            p2pSendAll({ type: 'p2p_state', state: st, senderId: state.clientId });
           }
         } catch (_) {}
-      }, 900);
+      }, 1100);
 
-      window.addEventListener('vtt:hands-sync', e => { if (p2pState.mode) p2pSendAll({ type: 'p2p_hands', hands: e.detail }); });
-      window.addEventListener('vtt:gm-camera-summon', e => { if (p2pState.mode === 'host') p2pSendAll({ type: 'p2p_gm_cam', cam: e.detail }); });
+      window.addEventListener('vtt:ping', e => { if (p2pState.mode && e.detail) p2pSendAll({ type: 'p2p_ping', ...e.detail, senderId: state.clientId }); });
+      window.addEventListener('vtt:roll-add', e => { if (p2pState.mode && e.detail) p2pSendAll({ type: 'p2p_roll', roll: e.detail, senderId: state.clientId }); });
+      window.addEventListener('vtt:cursor-move', e => { if (p2pState.mode && e.detail) p2pSendAll({ type: 'p2p_cursor', cursor: e.detail, senderId: state.clientId }); });
+      window.addEventListener('vtt:hands-sync', e => { if (p2pState.mode) p2pSendAll({ type: 'p2p_hands', hands: e.detail, senderId: state.clientId }); });
+      window.addEventListener('vtt:gm-camera-summon', e => { if (p2pState.mode === 'host') p2pSendAll({ type: 'p2p_gm_cam', cam: e.detail, senderId: state.clientId }); });
 
       document.getElementById('btnP2pHost')?.addEventListener('click', () => startP2pHost());
       document.getElementById('btnP2pStop')?.addEventListener('click', () => { stopP2pRoom(); showToast('P2P-комната закрыта', 'info'); });
@@ -5467,6 +5637,20 @@ if (!document.getElementById('vttFpsBadge')) {
 
       document.getElementById('btnOpenExportImport')?.addEventListener('click', () => { const m = document.getElementById('exportImportModal'); m.classList.remove('hidden'); m.classList.add('flex'); });
       document.getElementById('btnCloseExportImport')?.addEventListener('click', closeEi);
+      document.getElementById('btnEiSaveFullGame')?.addEventListener('click', () => { downloadFullGameFile(); closeEi(); });
+      document.getElementById('btnEiLoadFullGame')?.addEventListener('click', () => document.getElementById('eiFullGameFile')?.click());
+      document.getElementById('eiFullGameFile')?.addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            applyFullGamePayload(JSON.parse(r.result));
+            closeEi();
+            showToast('Вся игра загружена из файла!', 'success');
+          } catch (err) { showToast(err.message || 'Ошибка загрузки файла', 'error'); }
+        };
+        r.readAsText(f); e.target.value = '';
+      });
       document.getElementById('btnDoExportSelected')?.addEventListener('click', () => {
         const cats = [...document.querySelectorAll('.ei-cat:checked')].map(c => c.value);
         if (!cats.length) return showToast('Выберите хотя бы одну категорию', 'warn');
@@ -5491,6 +5675,12 @@ if (!document.getElementById('vttFpsBadge')) {
         r.onload = () => {
           try {
             const b = JSON.parse(r.result);
+            if (b && (b.vttFullGame || (!b.vttExportVersion && Array.isArray(b.scenes) && b.scenes[0]?.tokens))) {
+              applyFullGamePayload(b);
+              closeEi();
+              showToast('Вся игра загружена из файла!', 'success');
+              return;
+            }
             let applied = 0;
             if (cats.includes('theme') && b.theme) { state.theme = b.theme; lsSet('vtt_theme', state.theme); applyTheme(); applied++; }
             if (cats.includes('mods') && Array.isArray(b.mods)) { state.mods = b.mods; lsSet('vtt_mods', state.mods); renderModsList(); applied++; }
